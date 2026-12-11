@@ -1,0 +1,6 @@
+*.png
+mobile-preview*
+desktop-preview*
+preview-*
+__pycache__/
+.DS_Store

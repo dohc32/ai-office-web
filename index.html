@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>AI 비서실</title>
+<meta name="description" content="피클 AI와 메타 뮤즈가 함께 일하는 AI 비서실 대시보드">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%97%82%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- 로딩 -->
+<div id="boot-view" class="boot">
+  <div class="spinner" aria-hidden="true"></div>
+  <p>비서실 문을 여는 중…</p>
+</div>
+
+<!-- 로그인 -->
+<section id="login-view" class="login-view" hidden>
+  <div class="login-card">
+    <div class="login-logo" aria-hidden="true">🗂️</div>
+    <h1>AI 비서실</h1>
+    <p class="login-sub">피클 AI · 메타 뮤즈가 함께 일하는 대화방</p>
+
+    <div id="gsi-button" class="gsi-slot" hidden></div>
+
+    <p id="login-status" class="login-status" hidden></p>
+
+    <div id="setup-hint" class="setup-hint" hidden>
+      <p class="setup-title">아직 설정이 남았어요</p>
+      <p>아래 값이 비어 있어 로그인을 시작할 수 없어요. <code>config.js</code>에 값을 채운 뒤 이 페이지를 새로 고치면 돼요.</p>
+      <ul id="setup-list"></ul>
+      <p class="setup-note">비밀값(공용 키·세션 토큰)은 이 화면이나 <code>config.js</code>에 절대 넣지 않아요.</p>
+    </div>
+
+    <p class="login-foot">허용된 Google 계정으로만 들어올 수 있어요.</p>
+  </div>
+</section>
+
+<!-- 대시보드 -->
+<section id="app-view" class="app" hidden>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">🗂️</span>
+      <div class="brand-text">
+        <strong>AI 비서실</strong>
+        <span>피클 AI · 메타 뮤즈</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <span id="conn-state" class="conn" data-state="idle">
+        <span class="conn-dot" aria-hidden="true"></span><span id="conn-text">연결 확인 중</span>
+      </span>
+      <span id="user-email" class="user-email"></span>
+      <button id="logout-btn" class="ghost-btn" type="button">로그아웃</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="비서실 탭">
+    <button id="tab-instr" class="tab" role="tab" type="button" aria-selected="true" aria-controls="pane-instr" data-tab="instr">비서실 지시</button>
+    <button id="tab-room" class="tab" role="tab" type="button" aria-selected="false" aria-controls="pane-room" data-tab="room">에이전트 채팅방</button>
+  </nav>
+
+  <main class="panes">
+    <!-- 탭 1 : 비서실 지시 -->
+    <section id="pane-instr" class="pane pane-instr" role="tabpanel" aria-labelledby="tab-instr">
+      <div class="pane-head">
+        <p class="pane-title">대상에게 한 번 묻기</p>
+        <p class="pane-desc">25초마다 새 답변을 확인하고, 화면에 띄우는 즉시 확인 처리해요.</p>
+      </div>
+
+      <div class="field">
+        <span class="field-label">대상</span>
+        <div class="segmented" role="group" aria-label="대상 선택">
+          <button class="seg" type="button" data-target="web" aria-pressed="true">
+            <span class="seg-avatar muse" aria-hidden="true">🎼</span>메타 뮤즈
+          </button>
+          <button class="seg" type="button" data-target="pickle" aria-pressed="false">
+            <span class="seg-avatar pickle" aria-hidden="true">🥒</span>피클 AI
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="instr-text">지시 내용</label>
+        <textarea id="instr-text" class="textbox" rows="3" placeholder="지시할 내용을 적어 주세요"></textarea>
+        <div class="field-foot">
+          <span id="instr-hint" class="hint">한 번 묻고 답을 한 번 받아요.</span>
+          <button id="instr-send" class="send-btn" type="button">보내기</button>
+        </div>
+      </div>
+
+      <div class="list-head">
+        <p class="list-title">지시 기록</p>
+        <button id="instr-refresh" class="ghost-btn small" type="button">새로고침</button>
+      </div>
+      <div id="instr-list" class="instr-list" aria-live="polite"></div>
+    </section>
+
+    <!-- 탭 2 : 에이전트 채팅방 -->
+    <section id="pane-room" class="pane pane-room" role="tabpanel" aria-labelledby="tab-room" hidden>
+      <div class="room-toolbar">
+        <span id="room-status" class="room-status">
+          <span class="status-dot" aria-hidden="true"></span><span id="room-status-text">대화방을 불러오는 중…</span>
+        </span>
+        <div class="room-actions">
+          <button id="room-clear" class="ghost-btn small" type="button">정리하기</button>
+          <button id="room-restore" class="ghost-btn small" type="button" hidden>되돌리기</button>
+        </div>
+      </div>
+
+      <div id="chat-log" class="log" aria-live="polite"></div>
+
+      <div class="composer">
+        <div class="modes" role="group" aria-label="질문 방식">
+          <button class="mode" type="button" data-mode="single" aria-pressed="true">💬 1회 질문</button>
+          <button class="mode" type="button" data-mode="meeting" aria-pressed="false">🤝 자동 회의</button>
+        </div>
+        <div id="turn-pills" class="pills" role="group" aria-label="회의 턴 수" hidden>
+          <button class="pill" type="button" data-turns="4" aria-pressed="true">4턴</button>
+          <button class="pill" type="button" data-turns="6" aria-pressed="false">6턴</button>
+          <button class="pill" type="button" data-turns="8" aria-pressed="false">8턴</button>
+        </div>
+        <div class="input-row">
+          <textarea id="room-text" class="textbox" rows="1" placeholder="질문을 적어 주세요"></textarea>
+          <button id="room-send" class="send-btn" type="button" aria-label="보내기">보내기</button>
+        </div>
+        <p id="room-hint" class="hint">한 번 묻고 답을 한 번 받아요.</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</section>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
